@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jyotish Karma | Customer Registration</title>
+<title>Jyotish Karma | Appointment Booking</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#241b16;background:#faf6ef}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px}
-main{width:min(100%,460px);background:#fff;border:1px solid #eadfce;border-radius:20px;padding:28px;box-shadow:0 12px 36px #4a2c1012}
-.brand{text-align:center;margin-bottom:24px}.om{font-size:34px;color:#a56a22}.brand h1{margin:8px 0 5px;font-size:27px}.brand p{margin:0;color:#75695e}
-label{display:block;font-weight:600;margin:16px 0 7px}input,select{width:100%;padding:14px;border:1px solid #d9cdbd;border-radius:10px;font-size:16px;background:white}
+main{width:min(100%,500px);background:#fff;border:1px solid #eadfce;border-radius:20px;padding:28px;box-shadow:0 12px 36px #4a2c1012}
+.brand{text-align:center;margin-bottom:22px}.om{font-size:34px;color:#a56a22}.brand h1{margin:8px 0 5px;font-size:27px}.brand p{margin:0;color:#75695e}
+h2{font-size:19px;margin:22px 0 8px}label{display:block;font-weight:600;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d9cdbd;border-radius:10px;font-size:16px;background:white;color:#241b16}
+textarea{min-height:82px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;line-height:1.45;color:#51463c}.consent input{width:18px;height:18px;margin-top:1px;flex:none}
 button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:10px;background:#8d5521;color:white;font-size:16px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}#message{margin-top:16px;text-align:center;line-height:1.5}.fine{font-size:12px;color:#776d63;text-align:center;margin-top:18px}
@@ -20,38 +22,90 @@ button:disabled{opacity:.6;cursor:wait}#message{margin-top:16px;text-align:cente
   <header class="brand">
     <div class="om">ॐ</div>
     <h1>Jyotish Karma</h1>
-    <p>Customer Registration</p>
+    <p>Customer Registration & Appointment Booking</p>
   </header>
-  <form id="registration">
+  <form id="booking" novalidate>
+    <h2>Your details</h2>
     <label for="full_name">Full name</label>
     <input id="full_name" name="full_name" autocomplete="name" maxlength="80" required placeholder="Enter your name">
     <label for="phone">Mobile number</label>
-    <input id="phone" name="phone" type="text" inputmode="numeric" autocomplete="tel" maxlength="15" required placeholder="Enter mobile number" oninput="this.value=this.value.replace(/[^0-9+]/g, '')">
+    <input id="phone" name="phone" type="text" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="Enter mobile number">
     <label for="preferred_language">Preferred language</label>
     <select id="preferred_language" name="preferred_language">
       <option value="hi">हिन्दी</option><option value="en">English</option>
     </select>
+
+    <h2>Choose your service</h2>
+    <label for="service_type">Select one service per appointment</label>
+    <select id="service_type" name="service_type" required>
+      <option value="">Choose a service</option>
+      <option>Kundli Consultation</option>
+      <option>Kundli Matching</option>
+      <option>Vastu</option>
+      <option>Puja</option>
+      <option>Havan</option>
+      <option>Anushthan</option>
+    </select>
+
+    <h2>Preferred appointment</h2>
+    <div class="grid">
+      <div>
+        <label for="appointment_date">Preferred date</label>
+        <input id="appointment_date" name="appointment_date" type="date" required>
+      </div>
+      <div>
+        <label for="appointment_time">Preferred time</label>
+        <select id="appointment_time" name="appointment_time" required>
+          <option value="">Choose time</option>
+          <option value="09:00">9:00 AM</option>
+          <option value="10:00">10:00 AM</option>
+          <option value="11:00">11:00 AM</option>
+          <option value="12:00">12:00 PM</option>
+          <option value="13:00">1:00 PM</option>
+          <option value="14:00">2:00 PM</option>
+          <option value="15:00">3:00 PM</option>
+          <option value="16:00">4:00 PM</option>
+          <option value="17:00">5:00 PM</option>
+          <option value="18:00">6:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <label for="notes">Additional details (optional)</label>
+    <textarea id="notes" maxlength="1000" placeholder="Tell us briefly what you need help with"></textarea>
+
     <label class="consent"><input id="whatsapp_opt_in" type="checkbox">
       <span>I agree to receive Jyotish Karma updates on WhatsApp. This is optional and I can withdraw consent later.</span>
     </label>
     <input name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px">
-    <button id="submit" type="submit">Register</button>
+    <button id="submit" type="submit">Request appointment</button>
     <div id="message" role="status" aria-live="polite"></div>
   </form>
-  <p class="fine">Your details will be used by Jyotish Karma to manage your enquiry or appointment.</p>
+  <p class="fine">Your appointment is a request, not a confirmed booking. Our team will contact you to confirm availability.</p>
 </main>
 <script>
 const endpoint = "https://nydehyeofghwycxkfthx.supabase.co/functions/v1/customer-registration";
-const form = document.getElementById("registration");
+const form = document.getElementById("booking");
 const button = document.getElementById("submit");
 const message = document.getElementById("message");
+const dateInput = document.getElementById("appointment_date");
+const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
+dateInput.min = localToday;
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const full_name = document.getElementById("full_name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const service_type = document.getElementById("service_type").value;
+  const appointment_date = dateInput.value;
+  const appointment_time = document.getElementById("appointment_time").value;
+  if (full_name.length < 2) { message.textContent = "Please enter your full name."; return; }
+  if (!/^\+?[0-9\s()-]{10,18}$/.test(phone)) { message.textContent = "Please enter a valid mobile number."; return; }
+  if (!service_type || !appointment_date || !appointment_time) { message.textContent = "Please select a service, date and time."; return; }
   button.disabled = true;
-  message.textContent = "Submitting…";
+  message.textContent = "Sending your appointment request…";
   const payload = {
-    full_name: document.getElementById("full_name").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
+    full_name, phone, service_type, appointment_date, appointment_time,
+    notes: document.getElementById("notes").value.trim(),
     preferred_language: document.getElementById("preferred_language").value,
     whatsapp_opt_in: document.getElementById("whatsapp_opt_in").checked,
     website: document.getElementById("website").value
@@ -64,8 +118,9 @@ form.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok || !result.ok) throw new Error(result.error || "Please try again.");
-    message.textContent = "Thank you! Your registration has been received.";
+    message.textContent = "Your appointment request has been received. Jyotish Karma will contact you to confirm the date and time.";
     form.reset();
+    dateInput.min = localToday;
   } catch (error) {
     message.textContent = error.message || "Could not submit. Please try again.";
   } finally {
